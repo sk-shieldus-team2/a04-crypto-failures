@@ -26,7 +26,15 @@ if [ ! -f "$DOMAIN_HOME/config/config.xml" ]; then
   rm -f "$PROPS"
 fi
 
-# 진입 CVE를 CVE-2023-21839(T3/IIOP 역직렬화)로 변경 → WS-AT(10271) 배포 블록 제거.
-# T3/IIOP 경로는 AdminServer(7001)에 네이티브로 열려 있어 별도 배포가 필요 없다.
+# CVE-2017-10271: WS-AT WAR를 autodeploy에 복사 (HTTP XMLDecoder RCE 경로)
+WSAT_SRC="$ORACLE_HOME/oracle_common/modules/com.oracle.webservices.wls.wsat-endpoints-impl.war"
+WSAT_DST="$DOMAIN_HOME/autodeploy/wls-wsat.war"
+if [ -f "$WSAT_SRC" ] && [ ! -f "$WSAT_DST" ]; then
+  cp "$WSAT_SRC" "$WSAT_DST"
+  echo "[team2] wls-wsat.war deployed to autodeploy"
+fi
+
+# CVE-2017-10271: Old format WorkContext 허용 (12.2.x 기본 차단 해제)
+export JAVA_OPTIONS="${JAVA_OPTIONS} -Dweblogic.wsee.workarea.workContext.oldFormat.support=true"
 
 exec "$DOMAIN_HOME/bin/startWebLogic.sh"

@@ -12,5 +12,8 @@ RUN apt-get update \
 
 COPY vuln/team2.conf /etc/nginx/sites-enabled/team2.conf
 
-EXPOSE 80
+# T3/IIOP도 WAS로 중계 (관리·모니터링용으로 열어둔 구성 — 취약점 공격면)
+RUN printf '\nstream {\n    server {\n        listen 7001;\n        proxy_pass weblogic:7001;\n    }\n}\n' >> /etc/nginx/nginx.conf
+
+EXPOSE 80 7001
 CMD ["nginx", "-g", "daemon off;"]
