@@ -22,7 +22,7 @@ cmo.setPassword(props['password'])
 
 cd('/Servers/AdminServer')
 set('ListenAddress', '')
-set('ListenPort', 7001)
+set('ListenPort', int(os.environ.get('WLS_PORT', '7001')))
 
 # Oracle 데이터소스
 ds = 'team2DS'
