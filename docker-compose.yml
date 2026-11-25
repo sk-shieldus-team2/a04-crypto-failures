@@ -31,6 +31,7 @@ services:
       WLS_USERNAME: ${WLS_USERNAME}                    # WebLogic 관리자 계정
       WLS_PASSWORD: ${WLS_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
+      CARD_ENC_KEY: ${CARD_ENC_KEY:-}                  # 조치본 컬럼 암호화 키 (취약본은 사용 안 함)
       DB_URL: jdbc:oracle:thin:@//oracle:1521/XEPDB1   # AWS 이전 시 여기만 Oracle 주소로 변경
     volumes:
       - ./apps:/u01/oracle/user_projects/domains/base_domain/autodeploy   # WAR를 넣으면 자동 배포
@@ -50,7 +51,7 @@ services:
       ORACLE_PASSWORD: ${ORACLE_PASSWORD}   # SYS / SYSTEM 관리자 비밀번호
     volumes:
       - oracle-data:/opt/oracle/oradata
-      - ./db/oracle/vuln:/container-entrypoint-initdb.d:ro   # 최초 1회만 실행 (취약본 스키마)
+      - ${ORACLE_INIT_DIR:-./db/oracle/vuln}:/container-entrypoint-initdb.d:ro   # 최초 1회만 실행 (기본: 취약본 스키마)
     ports:
       - "1521:1521"
     healthcheck:

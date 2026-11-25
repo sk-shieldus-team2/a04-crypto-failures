@@ -23,3 +23,6 @@ build/
 
 # 멘토가 준 JDK (라이선스·용량, 팀 내부 전달)
 was/jdk/
+
+# 조치본 시드 (CARD_ENC_KEY 로 각자 생성 — 암호문을 레포에 올리지 않음)
+db/oracle/fixed/02-seed.sql

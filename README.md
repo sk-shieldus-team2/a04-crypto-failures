@@ -52,3 +52,30 @@ docker compose up -d --build
 
 컨테이너가 다 올라오면 `http://localhost:8080` 으로 접속합니다. WebLogic은 기동에
 1분에서 2분 걸리니 그 뒤에 애플리케이션 접속을 확인합니다.
+
+### 조치본 DB로 실행 (A04 조치 확인)
+
+조치본은 카드번호·계좌번호·주민번호를 AES-256-GCM으로, 비밀번호를 PBKDF2로 저장합니다.
+암호문은 각자의 키로 만들어야 하므로 샘플 데이터(`02-seed.sql`)는 레포에 없고 직접 생성합니다.
+
+1. `.env`에 키와 스키마 폴더를 채웁니다.
+
+```bash
+echo "CARD_ENC_KEY=$(openssl rand -base64 32)" >> .env
+sed -i '' 's#^ORACLE_INIT_DIR=.*#ORACLE_INIT_DIR=./db/oracle/fixed#' .env
+```
+
+2. 같은 키로 시드를 생성합니다 (JDK 8 이상). 자세한 내용은 `db/oracle/fixed/SeedGen.java` 상단 주석을 봅니다.
+
+```bash
+set -a; . ./.env; set +a
+mkdir -p /tmp/seedgen
+javac -encoding UTF-8 -d /tmp/seedgen was/fixed/src/main/java/com/team2/{Crypto,Passwords}.java db/oracle/fixed/SeedGen.java
+java -cp /tmp/seedgen SeedGen db/oracle/fixed/02-seed.sql
+```
+
+3. 기존 DB 볼륨을 지우고 다시 올립니다. 스키마는 최초 1회만 실행되기 때문입니다.
+
+```bash
+docker compose down -v && docker compose up -d --build
+```
