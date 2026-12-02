@@ -34,7 +34,25 @@ if [ -f "$WSAT_SRC" ] && [ ! -f "$WSAT_DST" ]; then
   echo "[team2] wls-wsat.war deployed to autodeploy"
 fi
 
+# ━━━ [취약] DB 접속 정보를 평문으로 저장 ━━━
+DB_CONF="$DOMAIN_HOME/config/db-conn.properties"
+if [ ! -f "$DB_CONF" ]; then
+  cat > "$DB_CONF" << DBEOF
+# Database Connection — VULNERABLE: plaintext credentials
+db.driver=oracle.jdbc.OracleDriver
+db.url=jdbc:oracle:thin:@10.0.42.10:1521:XE
+db.username=${APP_USER:-team2}
+db.password=${APP_USER_PASSWORD:-peach123}
+db.pool.min=5
+db.pool.max=20
+DBEOF
+  echo "[team2] db-conn.properties (plaintext) created"
+fi
+
 # CVE-2017-10271: Old format WorkContext 허용 (12.2.x 기본 차단 해제)
-export JAVA_OPTIONS="${JAVA_OPTIONS} -Dweblogic.wsee.workarea.workContext.oldFormat.support=true"
+# T3 역직렬화 블랙리스트 비활성화 (취약 환경 재현)
+export JAVA_OPTIONS="${JAVA_OPTIONS} \
+  -Dweblogic.wsee.workarea.workContext.oldFormat.support=true \
+  -Dweblogic.rmi.disableBlacklist=true"
 
 exec "$DOMAIN_HOME/bin/startWebLogic.sh"
