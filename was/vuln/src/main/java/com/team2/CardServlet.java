@@ -19,6 +19,8 @@ import java.util.List;
  * [A04] 카드번호·CVC·계좌번호가 DB에 평문으로 저장돼 있고 (CWE-312)
  *       API 응답에도 마스킹 없이 그대로 내려간다 (CWE-359).
  *       DB 덤프나 응답 스니핑 한 번이면 카드 정보 전체가 유출된다.
+ * [BOLA] userId 파라미터를 받아 해당 사용자의 카드를 조회한다.
+ *        로그인 여부만 확인하고, 그 데이터가 요청자 본인 것인지 검증하지 않는다 (CWE-639).
  */
 @WebServlet("/api/cards")
 public class CardServlet extends HttpServlet {
@@ -48,6 +50,9 @@ public class CardServlet extends HttpServlet {
             return;
         }
 
+        String userId = req.getParameter("userId");
+        String lookup = (userId != null && !userId.isEmpty()) ? userId : claims.sub;
+
         String sql = "SELECT c.card_id, c.card_no, c.cvc, c.account_no, c.brand, c.expiry,"
                 + " c.product_name, c.card_type, c.card_status"
                 + " FROM credit c JOIN users u ON u.id = c.user_id"
@@ -56,7 +61,7 @@ public class CardServlet extends HttpServlet {
         List<Card> cards = new ArrayList<>();
         try (Connection conn = Db.conn();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, claims.sub);
+            ps.setString(1, lookup);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Card c = new Card();

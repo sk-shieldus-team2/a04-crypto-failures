@@ -19,6 +19,8 @@ import java.util.List;
  * [A04] 결제 내역마다 결제에 쓴 카드번호를 평문 전체로 붙여서 내려준다.
  *       화면에는 가맹점·금액만 필요한데 카드번호까지 응답에 실려,
  *       브라우저 캐시·프록시 로그·개발자도구에 그대로 남는다.
+ * [BOLA] userId 파라미터를 받아 해당 사용자의 결제내역을 조회한다.
+ *        로그인 여부만 확인하고, 그 데이터가 요청자 본인 것인지 검증하지 않는다 (CWE-639).
  */
 @WebServlet("/api/payments")
 public class PaymentsServlet extends HttpServlet {
@@ -47,6 +49,9 @@ public class PaymentsServlet extends HttpServlet {
             return;
         }
 
+        String userId = req.getParameter("userId");
+        String lookup = (userId != null && !userId.isEmpty()) ? userId : claims.sub;
+
         String sql = "SELECT p.payment_id, c.card_no, p.merchant_name, p.merchant_category, p.amount,"
                 + " TO_CHAR(p.paid_at, 'YYYY-MM-DD HH24:MI') AS paid_at, p.installment, p.payment_status"
                 + " FROM payment p"
@@ -57,7 +62,7 @@ public class PaymentsServlet extends HttpServlet {
         List<Payment> list = new ArrayList<>();
         try (Connection conn = Db.conn();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, claims.sub);
+            ps.setString(1, lookup);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Payment p = new Payment();
