@@ -1,19 +1,14 @@
-# nginx on Ubuntu 22.04 — 조치본
-FROM ubuntu:22.04
+# 조치본 nginx — PQC TLS (X25519MLKEM768) + WS-AT/T3 차단
+FROM nginx:alpine
 
-ENV DEBIAN_FRONTEND=noninteractive
+# 자체서명 인증서 생성 (데모용)
+RUN apk add --no-cache openssl \
+    && mkdir -p /etc/nginx/ssl \
+    && openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 \
+        -keyout /etc/nginx/ssl/server.key -out /etc/nginx/ssl/server.crt \
+        -days 365 -nodes -subj "/CN=team2-fixed.local"
 
-RUN apt-get update \
- && apt-get install -y --no-install-recommends nginx \
- && rm -rf /var/lib/apt/lists/* \
- && rm -f /etc/nginx/sites-enabled/default \
- && ln -sf /dev/stdout /var/log/nginx/access.log \
- && ln -sf /dev/stderr /var/log/nginx/error.log
+COPY fixed/team2.conf /etc/nginx/conf.d/default.conf
 
-COPY fixed/team2.conf /etc/nginx/sites-enabled/team2.conf
-
-# [조치] T3 stream 프록시 제거 — CVE-2020-2555 T3 경로 무력화
-# 취약본에 있던 stream { listen 7001; proxy_pass weblogic:7001; } 블록을 삭제
-
-EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
+# [조치] T3 stream 프록시 없음 — CVE-2020-2555 T3 경로 무력화
+EXPOSE 80 443

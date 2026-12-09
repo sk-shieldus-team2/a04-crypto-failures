@@ -22,6 +22,19 @@ services:
       - weblogic
     restart: unless-stopped
 
+  nginx-fixed:
+    build:
+      context: ./web
+      dockerfile: fixed/Dockerfile
+    image: team2/nginx-fixed:local
+    container_name: team2-nginx-fixed
+    ports:
+      - "8443:443"           # 브라우저: https://localhost:8443 (PQC TLS)
+      - "8081:80"            # HTTP → HTTPS 리다이렉트
+    depends_on:
+      - weblogic
+    restart: unless-stopped
+
   weblogic:
     build: ./was
     image: team2/weblogic:local
