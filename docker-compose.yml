@@ -17,6 +17,7 @@ services:
     container_name: team2-nginx
     ports:
       - "8080:80"            # 브라우저: http://localhost:8080
+      - "7001:7001"          # T3 stream 프록시 (취약본: 관리·모니터링용으로 열어둔 구성)
     depends_on:
       - weblogic
     restart: unless-stopped
@@ -36,7 +37,7 @@ services:
     volumes:
       - ./apps:/u01/oracle/user_projects/domains/base_domain/autodeploy   # WAR를 넣으면 자동 배포
     ports:
-      - "7001:7001"          # 관리 콘솔: http://localhost:7001/console
+      - "7002:7001"          # 관리 콘솔: http://localhost:7002/console (7001은 nginx T3 프록시가 사용)
     depends_on:
       oracle:
         condition: service_healthy
