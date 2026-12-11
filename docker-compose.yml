@@ -30,6 +30,7 @@ services:
     container_name: team2-nginx-fixed
     ports:
       - "8443:443"           # 브라우저: https://localhost:8443 (PQC TLS)
+      - "9443:9443"          # 브라우저: https://localhost:9443 (일반 HTTPS, 비교용)
       - "8081:80"            # HTTP → HTTPS 리다이렉트
     depends_on:
       - weblogic

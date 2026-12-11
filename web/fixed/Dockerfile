@@ -9,6 +9,7 @@ RUN apk add --no-cache openssl \
         -days 365 -nodes -subj "/CN=team2-fixed.local"
 
 COPY fixed/team2.conf /etc/nginx/conf.d/default.conf
+COPY fixed/classic-tls.conf /etc/nginx/conf.d/classic-tls.conf
 
 # [조치] T3 stream 프록시 없음 — CVE-2020-2555 T3 경로 무력화
-EXPOSE 80 443
+EXPOSE 80 443 9443
